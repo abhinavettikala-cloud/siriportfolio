@@ -1,0 +1,8 @@
+{
+  "name": "SiriPortfolio",
+  "description": "A premium luxury photography portfolio & booking platform for Siri Photography, featuring portfolio showcase, custom pricing, cart integration, and a multi-step booking engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

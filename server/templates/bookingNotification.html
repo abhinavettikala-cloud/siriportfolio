@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Booking Inquiry Received</title>
+  <style>
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+      background-color: #FAFAFA;
+      color: #1F2937;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrapper {
+      background-color: #FAFAFA;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      border-top: 4px solid #D4AF37;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.015);
+      overflow: hidden;
+    }
+    .header {
+      background-color: #1F2937;
+      color: #FFFFFF;
+      padding: 30px;
+      text-align: center;
+    }
+    .header h1 {
+      font-family: Georgia, serif;
+      font-size: 24px;
+      font-weight: 300;
+      margin: 0;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #D4AF37;
+    }
+    .header p {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      margin: 8px 0 0 0;
+      color: #9CA3AF;
+      text-transform: uppercase;
+    }
+    .content {
+      padding: 40px 30px;
+    }
+    .section-title {
+      font-family: Georgia, serif;
+      font-size: 16px;
+      color: #1F2937;
+      border-bottom: 2px solid #F3F4F6;
+      padding-bottom: 8px;
+      margin-top: 0;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+    .details-table td {
+      padding: 10px 0;
+      border-bottom: 1px solid #F3F4F6;
+      font-size: 14px;
+    }
+    .details-table td.label {
+      color: #6B7280;
+      width: 40%;
+    }
+    .details-table td.value {
+      color: #1F2937;
+      font-weight: 500;
+      text-align: right;
+    }
+    .services-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+    .services-table th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #6B7280;
+      text-align: left;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #E5E7EB;
+    }
+    .services-table td {
+      padding: 14px 0;
+      border-bottom: 1px solid #F3F4F6;
+      font-size: 14px;
+    }
+    .services-table td.price {
+      text-align: right;
+      font-weight: 500;
+      color: #1F2937;
+    }
+    .total-row td {
+      padding-top: 20px;
+      font-family: Georgia, serif;
+      font-size: 18px;
+      font-weight: bold;
+      border-bottom: none;
+    }
+    .total-price {
+      color: #D4AF37;
+      text-align: right;
+    }
+    .notes-box {
+      background-color: #FAF8F5;
+      border-left: 3px solid #D4AF37;
+      padding: 20px;
+      border-radius: 4px;
+      margin-bottom: 30px;
+    }
+    .notes-box p {
+      margin: 0;
+      font-size: 13px;
+      color: #6B7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+    .notes-box div {
+      font-size: 14px;
+      color: #1F2937;
+      line-height: 1.5;
+    }
+    .footer {
+      background-color: #F9FAFB;
+      padding: 24px 30px;
+      border-top: 1px solid #E5E7EB;
+      text-align: center;
+      font-size: 12px;
+      color: #9CA3AF;
+    }
+    .footer p {
+      margin: 0 0 8px 0;
+    }
+    .footer a {
+      color: #D4AF37;
+      text-decoration: none;
+    }
+    .btn {
+      display: inline-block;
+      background-color: #1F2937;
+      color: #FFFFFF !important;
+      padding: 12px 24px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border-radius: 4px;
+      margin-top: 10px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="container">
+      <div class="header">
+        <h1>SIRI PHOTOGRAPHY</h1>
+        <p>Inquiry Notification Hub</p>
+      </div>
+      <div class="content">
+        <h2 class="section-title">New Booking Inquiry</h2>
+        <table class="details-table">
+          <tr>
+            <td class="label">Customer Name</td>
+            <td class="value">{{customerName}}</td>
+          </tr>
+          <tr>
+            <td class="label">Contact Email</td>
+            <td class="value"><a href="mailto:{{email}}" style="color: #1F2937; text-decoration: none;">{{email}}</a></td>
+          </tr>
+          <tr>
+            <td class="label">Phone Number</td>
+            <td class="value"><a href="tel:{{phone}}" style="color: #1F2937; text-decoration: none;">{{phone}}</a></td>
+          </tr>
+          <tr>
+            <td class="label">Event Type</td>
+            <td class="value">{{eventType}}</td>
+          </tr>
+          <tr>
+            <td class="label">Event Date</td>
+            <td class="value" style="color: #D4AF37;">{{eventDate}}</td>
+          </tr>
+          <tr>
+            <td class="label">Venue / Location</td>
+            <td class="value">{{venue}}</td>
+          </tr>
+        </table>
+
+        <h2 class="section-title">Requested Services</h2>
+        <table class="services-table">
+          <thead>
+            <tr>
+              <th style="width: 70%;">Package / Service</th>
+              <th style="width: 30%; text-align: right;">Price Quote</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{selectedServices}}
+            <tr class="total-row">
+              <td>Estimated Grand Total</td>
+              <td class="total-price">${{totalAmount}}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        {{notesSection}}
+
+        <div style="text-align: center; margin-top: 10px;">
+          <a href="{{appUrl}}" class="btn">Open Booking Desk</a>
+        </div>
+      </div>
+      <div class="footer">
+        <p>This reservation alert was generated securely by Siri Photography Studio.</p>
+        <p>&copy; 2026 Siri Photography. All rights reserved.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
