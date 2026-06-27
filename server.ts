@@ -4,6 +4,8 @@
  */
 
 import 'dotenv/config';
+import dns from 'node:dns';
+dns.setDefaultResultOrder('ipv4first');
 import express, { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import cors from 'cors';
