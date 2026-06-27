@@ -152,26 +152,7 @@ app.use(errorHandler);
 
 // Start full-stack web and Vite orchestration
 async function boostServer() {
-  // Try connecting database
-  try {
-    const dbConn = await connectDB();
-    if (dbConn) {
-      console.log("🚀 [SiriServer] MongoDB Connected");
-    } else {
-      console.warn("⚠️ [SiriServer] MongoDB connecting delayed, using auto-reconnect fallback.");
-    }
-  } catch (dbErr: any) {
-    console.error("❌ [SiriServer] Critical connection error:", dbErr.message);
-  }
-
-  // Try checking SMTP SMTP handshake status
-  try {
-    await verifySmtpConnection();
-  } catch (smtpErr: any) {
-    console.error("❌ [SiriServer] SMTP Startup failed:", smtpErr.message);
-  }
-
-  // Vite configuration
+  // 1. Vite / Static File configuration MUST happen before listen
   if (process.env.NODE_ENV !== "production") {
     console.log("🛠️ Dev mode detected. Embedding Vite middleware...");
     const viteInstance = await createViteServer({
@@ -188,8 +169,25 @@ async function boostServer() {
     });
   }
 
+  // 2. Open port IMMEDIATELY for Render health checks
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`🎉 [SiriServer] Server Running on host 0.0.0.0 port ${PORT}`);
+  });
+
+  // 3. Connect DB in background
+  connectDB().then(dbConn => {
+    if (dbConn) {
+      console.log("🚀 [SiriServer] MongoDB Connected");
+    } else {
+      console.warn("⚠️ [SiriServer] MongoDB connecting delayed, using auto-reconnect fallback.");
+    }
+  }).catch(dbErr => {
+    console.error("❌ [SiriServer] Critical connection error:", dbErr.message);
+  });
+
+  // 4. Verify SMTP in background
+  verifySmtpConnection().catch(smtpErr => {
+    console.error("❌ [SiriServer] SMTP Startup failed:", smtpErr.message);
   });
 }
 

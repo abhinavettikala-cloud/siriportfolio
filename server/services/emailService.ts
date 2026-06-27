@@ -48,8 +48,9 @@ if (SMTP_USER && SMTP_PASS) {
       },
       tls: {
         rejectUnauthorized: false // Avoid SSL handshake rejection errors
-      }
-    });
+      },
+      family: 4 // Force IPv4 resolution to prevent ENETUNREACH on IPv6 networks like Render
+    } as any);
     isSmtpConfigured = true;
   } catch (err: any) {
     logEmailEvent('SMTP Error', `Failed to create Nodemailer transporter: ${err.message}`);
