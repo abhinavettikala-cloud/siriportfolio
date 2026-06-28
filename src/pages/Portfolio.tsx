@@ -4,10 +4,10 @@
  */
 
 import React, { useEffect, useState, useMemo } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { PortfolioService } from '../services/api.js';
-import { PortfolioItem } from '../types.js';
-import { Search, SlidersHorizontal, Plus, X, ArrowLeft, ArrowRight, Loader2, ImagePlus, Check, RotateCw } from 'lucide-react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { PortfolioService, CategoriesService } from '../services/api.js';
+import { PortfolioItem, CategoryItem } from '../types.js';
+import { Search, X, ArrowLeft, ArrowRight, RotateCw } from 'lucide-react';
 
 export const Portfolio: React.FC = () => {
   const queryClient = useQueryClient();
@@ -24,8 +24,13 @@ export const Portfolio: React.FC = () => {
     queryFn: () => PortfolioService.list(),
   });
 
+  const { data: categoryItems = [] } = useQuery<CategoryItem[]>({
+    queryKey: ['categories'],
+    queryFn: () => CategoriesService.list(),
+  });
+
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<'All' | 'Wedding' | 'Pre-Wedding' | 'Birthday' | 'Corporate'>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
   
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -34,19 +39,8 @@ export const Portfolio: React.FC = () => {
   // Lightbox Modal State
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
-  // Upload New Masterpiece Drawer State
-  const [uploadDrawerOpen, setUploadDrawerOpen] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-  const [newDesc, setNewDesc] = useState('');
-  const [newCat, setNewCat] = useState<'Wedding' | 'Pre-Wedding' | 'Birthday' | 'Corporate'>('Wedding');
-  const [newUrl, setNewUrl] = useState('');
-  const [base64File, setBase64File] = useState<string | null>(null);
-  const [uploadSuccess, setUploadSuccess] = useState(false);
-
   // Categories list
-  const categories: ('All' | 'Wedding' | 'Pre-Wedding' | 'Birthday' | 'Corporate')[] = [
-    'All', 'Wedding', 'Pre-Wedding', 'Birthday', 'Corporate'
-  ];
+  const categories = ['All', ...categoryItems.map(c => c.name)];
 
   // Filter items dynamically
   const filteredItems = useMemo(() => {
@@ -73,54 +67,7 @@ export const Portfolio: React.FC = () => {
     setCurrentPage(1);
   }, [searchQuery, selectedCategory]);
 
-  // Base64 Reader for direct file upload integration
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setBase64File(reader.result as string);
-        setNewUrl(''); // reset text input if file attached
-      };
-      reader.readAsDataURL(file);
-    }
-  };
 
-  // Upload mutation using React Query
-  const uploadMutation = useMutation({
-    mutationFn: (newPortfolio: Partial<PortfolioItem> & { base64Image?: string }) => 
-      PortfolioService.create(newPortfolio),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['portfolio'] });
-      setUploadSuccess(true);
-      setNewTitle('');
-      setNewDesc('');
-      setNewUrl('');
-      setBase64File(null);
-      setTimeout(() => {
-        setUploadSuccess(false);
-        setUploadDrawerOpen(false);
-      }, 1500);
-    },
-    onError: (err: any) => {
-      console.error("⚠️ Failed to upload masterpiece:", err);
-    }
-  });
-
-  const handleUploadSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitle || !newDesc) return;
-
-    uploadMutation.mutate({
-      title: newTitle,
-      category: newCat,
-      description: newDesc,
-      imageUrl: newUrl || undefined,
-      base64Image: base64File || undefined
-    });
-  };
-
-  const isUploading = uploadMutation.isPending;
 
   // Lightbox Navigation Controls
   const handleNextLightbox = (e?: React.MouseEvent) => {
@@ -150,14 +97,7 @@ export const Portfolio: React.FC = () => {
               Browse through our premium, high-composition photographic chapters. Filter by aesthetic scope or search across title collections.
             </p>
           </div>
-          
-          <button
-            onClick={() => setUploadDrawerOpen(true)}
-            className="inline-flex items-center gap-2 cursor-pointer bg-white px-5 py-3 rounded-full border border-gold-200 text-gold-600 hover:bg-gold-50 font-sans text-xs uppercase font-bold tracking-widest shadow-xs transition-all"
-          >
-            <Plus className="w-4 h-4 text-gold-500" />
-            Share Masterpiece
-          </button>
+
         </div>
 
         {/* Filters and Search Utility Rail */}
@@ -258,7 +198,7 @@ export const Portfolio: React.FC = () => {
                   >
                     <div className="aspect-auto overflow-hidden relative">
                       <img
-                        src={item.imageUrl}
+                        src={item.coverImage || item.imageUrl || (item.images && item.images[0])}
                         alt={item.title}
                         loading="lazy"
                         className="w-full object-cover max-h-[500px] transition-transform duration-700 ease-out group-hover:scale-105"
@@ -350,7 +290,7 @@ export const Portfolio: React.FC = () => {
           >
             <div className="flex-1 overflow-hidden flex items-center justify-center bg-black/30">
               <img
-                src={filteredItems[lightboxIndex].imageUrl}
+                src={filteredItems[lightboxIndex].coverImage || filteredItems[lightboxIndex].imageUrl || (filteredItems[lightboxIndex].images && filteredItems[lightboxIndex].images[0])}
                 alt={filteredItems[lightboxIndex].title}
                 className="max-h-[60vh] max-w-full object-contain mx-auto animate-scale-up"
                 referrerPolicy="no-referrer"
@@ -385,125 +325,7 @@ export const Portfolio: React.FC = () => {
         </div>
       )}
 
-      {/* SHARE YOUR PHOTOS MASTERPIECE DRAWER (Dynamic API creator) */}
-      {uploadDrawerOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-gray-100 overflow-hidden transform animate-scale-up">
-            
-            <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center bg-gray-50">
-              <div className="flex items-center gap-2">
-                <ImagePlus className="w-4 h-4 text-gold-500" />
-                <h3 className="font-display font-medium text-lg text-charcoal">Curate Masterpiece</h3>
-              </div>
-              <button
-                onClick={() => setUploadDrawerOpen(false)}
-                className="p-1 rounded-full hover:bg-gray-200 text-gray-400 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
-            <form onSubmit={handleUploadSubmit} className="p-6 space-y-4">
-              
-              {uploadSuccess ? (
-                <div className="py-8 text-center space-y-3">
-                  <div className="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto">
-                    <Check className="w-6 h-6" />
-                  </div>
-                  <h4 className="font-display text-charcoal text-base font-semibold">Archived Successfully</h4>
-                  <p className="text-xs text-gray-400 font-light">Saved in your secure database cache!</p>
-                </div>
-              ) : (
-                <>
-                  <div>
-                    <label className="block text-[10px] uppercase font-bold text-gray-500 tracking-wider mb-1.5">Piece Title</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. Classic Bridal Morning Light"
-                      value={newTitle}
-                      onChange={(e) => setNewTitle(e.target.value)}
-                      className="w-full bg-offwhite px-4 py-2.5 border border-gray-100 rounded-xl text-xs text-charcoal focus:outline-none focus:border-gold-300 focus:bg-white"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[10px] uppercase font-bold text-gray-500 tracking-wider mb-1.5">Niche Category</label>
-                      <select
-                        value={newCat}
-                        onChange={(e) => setNewCat(e.target.value as any)}
-                        className="w-full bg-offwhite px-3 py-2.5 border border-gray-100 rounded-xl text-xs text-charcoal focus:outline-none focus:border-gold-300 focus:bg-white"
-                      >
-                        <option value="Wedding">Wedding</option>
-                        <option value="Pre-Wedding">Pre-Wedding</option>
-                        <option value="Birthday">Birthday</option>
-                        <option value="Corporate">Corporate</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-[10px] uppercase font-bold text-gray-500 tracking-wider mb-1.5">Direct image URL</label>
-                      <input
-                        type="url"
-                        placeholder="https://images.unsplash.com/..."
-                        value={newUrl}
-                        onChange={(e) => { setNewUrl(e.target.value); setBase64File(null); }}
-                        className="w-full bg-offwhite px-3 py-2.5 border border-gray-100 rounded-xl text-xs text-charcoal focus:outline-none focus:border-gold-300 focus:bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="block text-center text-xs font-mono text-gray-400 my-1">— OR ATTACH IMAGE FILE —</span>
-                    <div className="relative border-2 border-dashed border-gray-200 hover:border-gold-300 rounded-xl p-4 bg-offwhite hover:bg-gold-50/20 text-center cursor-pointer transition-all">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileChange}
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                      />
-                      <span className="text-xs text-gold-600 font-semibold block">
-                        {base64File ? "✓ File selection ready for base64 upload" : "Click to select JPG / PNG file"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[10px] uppercase font-bold text-gray-500 tracking-wider mb-1.5">Art Direction Narrative</label>
-                    <textarea
-                      required
-                      rows={2}
-                      placeholder="e.g. Candid captures framing the symmetry of the courtyard columns in Udaipur palace."
-                      value={newDesc}
-                      onChange={(e) => setNewDesc(e.target.value)}
-                      className="w-full bg-offwhite px-4 py-2.5 border border-gray-100 rounded-xl text-xs text-charcoal focus:outline-none focus:border-gold-300 focus:bg-white"
-                    />
-                  </div>
-
-                  <div className="pt-3 flex justify-end gap-3 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setUploadDrawerOpen(false)}
-                      className="px-4 py-2.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-100"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isUploading}
-                      className="px-5 py-2.5 bg-gold-500 hover:bg-gold-600 text-white rounded-lg flex items-center justify-center gap-2 font-bold cursor-pointer disabled:opacity-50"
-                    >
-                      {isUploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save Capture"}
-                    </button>
-                  </div>
-                </>
-              )}
-
-            </form>
-          </div>
-        </div>
-      )}
 
     </div>
   );

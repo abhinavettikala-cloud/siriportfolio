@@ -5,8 +5,8 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import { useCart } from '../contexts/CartContext.js';
-import { PortfolioService, TestimonialsService, ServicesService } from '../services/api.js';
-import { PortfolioItem, TestimonialItem, ServicePackage } from '../types.js';
+import { PortfolioService, TestimonialsService, ServicesService, CategoriesService } from '../services/api.js';
+import { PortfolioItem, TestimonialItem, ServicePackage, CategoryItem } from '../types.js';
 import { Camera, Calendar, ArrowRight, Star, Heart, Award, ShieldAlert, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence, useInView } from 'motion/react';
 
@@ -50,6 +50,7 @@ export const Home: React.FC = () => {
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
   const [testimonials, setTestimonials] = useState<TestimonialItem[]>([]);
   const [services, setServices] = useState<ServicePackage[]>([]);
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [activeTestimonialIdx, setActiveTestimonialIdx] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [scrollY, setScrollY] = useState(0);
@@ -66,14 +67,16 @@ export const Home: React.FC = () => {
   useEffect(() => {
     async function loadData() {
       try {
-        const [pData, sData, tData] = await Promise.all([
+        const [pData, sData, tData, cData] = await Promise.all([
           PortfolioService.list(),
           ServicesService.list(),
-          TestimonialsService.list()
+          TestimonialsService.list(),
+          CategoriesService.list()
         ]);
         setPortfolio(pData.slice(0, 4)); // Show top 4 for preview
         setServices(sData);
         setTestimonials(tData);
+        setCategories(cData.slice(0, 4)); // Get up to 4 categories
       } catch (err) {
         console.error("⚠️ Failed to load landing page dynamic API details:", err);
       } finally {
@@ -425,83 +428,26 @@ export const Home: React.FC = () => {
           viewport={{ once: true, margin: "-100px" }}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-[#E5E7EB]"
         >
-          
-          {/* Card 1 */}
-          <motion.div 
-            variants={staggerItem}
-            whileHover={{ y: -6, backgroundColor: "#FAFAFA" }}
-            onClick={() => setCurrentTab('services')}
-            className="border-b lg:border-b-0 sm:border-r border-[#E5E7EB] p-8 sm:p-12 flex flex-col justify-between min-h-[220px] bg-white transition-all duration-300 group cursor-pointer text-left"
-          >
-            <div className="space-y-4">
-              <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#D4AF37] block">01. Service / Couture</span>
-              <span className="text-2xl font-serif text-[#1F2937] block leading-tight">Wedding Stories</span>
-              <p className="text-xs text-gray-500 font-light leading-relaxed">
-                Epic, emotional physical albums detailing your heritage wedding from sunset to late-night sparklers.
-              </p>
-            </div>
-            <div className="w-full h-1 bg-[#F5F1E8] rounded-none overflow-hidden mt-6">
-              <div className="w-1/2 h-full bg-[#D4AF37] transition-all group-hover:w-full duration-500"></div>
-            </div>
-          </motion.div>
-
-          {/* Card 2 */}
-          <motion.div 
-            variants={staggerItem}
-            whileHover={{ y: -6, backgroundColor: "#FAFAFA" }}
-            onClick={() => setCurrentTab('services')}
-            className="border-b lg:border-b-0 lg:border-r border-[#E5E7EB] p-8 sm:p-12 flex flex-col justify-between min-h-[220px] bg-[#F5F1E8]/30 transition-all duration-300 group cursor-pointer text-left"
-          >
-            <div className="space-y-4">
-              <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#D4AF37] block">02. Service / Scenic</span>
-              <span className="text-2xl font-serif text-[#1F2937] block leading-tight">Pre-Wedding Shoots</span>
-              <p className="text-xs text-gray-500 font-light leading-relaxed">
-                Cinematic lifestyle sessions set in breathtaking scenic landscapes with high-end art guidance.
-              </p>
-            </div>
-            <div className="w-full h-1 bg-[#E5E7EB] mt-6">
-              <div className="w-1/4 h-full bg-[#D4AF37] transition-all group-hover:w-full duration-500"></div>
-            </div>
-          </motion.div>
-
-          {/* Card 3 */}
-          <motion.div 
-            variants={staggerItem}
-            whileHover={{ y: -6, backgroundColor: "#FAFAFA" }}
-            onClick={() => setCurrentTab('services')}
-            className="border-b sm:border-r border-[#E5E7EB] p-8 sm:p-12 flex flex-col justify-between min-h-[220px] bg-white transition-all duration-300 group cursor-pointer text-left"
-          >
-            <div className="space-y-4">
-              <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400 block">03. Service / Identity</span>
-              <span className="text-2xl font-serif text-[#1F2937] block leading-tight">Corporate Galas</span>
-              <p className="text-xs text-gray-500 font-light leading-relaxed">
-                Polished summits & dinners covered with high elegance for press-releases, PR and brand media.
-              </p>
-            </div>
-            <div className="w-full h-1 bg-[#F5F1E8] mt-6">
-              <div className="w-1/3 h-full bg-[#D4AF37] transition-all group-hover:w-full duration-500 font-mono"></div>
-            </div>
-          </motion.div>
-
-          {/* Card 4 */}
-          <motion.div 
-            variants={staggerItem}
-            whileHover={{ y: -6, backgroundColor: "#FAFAFA" }}
-            onClick={() => setCurrentTab('services')}
-            className="p-8 sm:p-12 flex flex-col justify-between min-h-[220px] bg-white transition-all duration-300 group cursor-pointer text-left"
-          >
-            <div className="space-y-4">
-              <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-gray-400 block">04. Service / Gala</span>
-              <span className="text-2xl font-serif text-[#1F2937] block leading-tight">Grand Birthdays</span>
-              <p className="text-xs text-gray-500 font-light leading-relaxed">
-                Vibrant capture of joy, customized cakes, layouts and close candid family connections.
-              </p>
-            </div>
-            <div className="w-full h-1 bg-[#F5F1E8] mt-6">
-              <div className="w-1/5 h-full bg-[#D4AF37] transition-all group-hover:w-full duration-500"></div>
-            </div>
-          </motion.div>
-
+          {categories.map((cat, idx) => (
+            <motion.div 
+              key={cat._id}
+              variants={staggerItem}
+              whileHover={{ y: -6, backgroundColor: "#FAFAFA" }}
+              onClick={() => setCurrentTab('services')}
+              className={`p-8 sm:p-12 flex flex-col justify-between min-h-[220px] bg-white transition-all duration-300 group cursor-pointer text-left ${idx !== categories.length - 1 ? 'border-b lg:border-b-0 sm:border-r border-[#E5E7EB]' : ''}`}
+            >
+              <div className="space-y-4">
+                <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#D4AF37] block">0{idx + 1}. Service / {cat.name}</span>
+                <span className="text-2xl font-serif text-[#1F2937] block leading-tight">{cat.name}</span>
+                <p className="text-xs text-gray-500 font-light leading-relaxed">
+                  {cat.description || `Explore our bespoke visual design packages tailored for ${cat.name}.`}
+                </p>
+              </div>
+              <div className="w-full h-1 bg-[#F5F1E8] rounded-none overflow-hidden mt-6">
+                <div className="w-1/3 h-full bg-[#D4AF37] transition-all group-hover:w-full duration-500"></div>
+              </div>
+            </motion.div>
+          ))}
         </motion.div>
       </section>
 
@@ -554,7 +500,7 @@ export const Home: React.FC = () => {
                   className="group relative h-[380px] rounded-xl overflow-hidden cursor-pointer shadow-md bg-charcoal border border-gray-100 transition-all"
                 >
                   <motion.img 
-                    src={item.imageUrl} 
+                    src={item.coverImage || item.imageUrl || (item.images && item.images[0])} 
                     alt={item.title} 
                     className="w-full h-full object-cover"
                     whileHover={{ scale: 1.08 }}

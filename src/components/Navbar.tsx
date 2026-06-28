@@ -129,11 +129,20 @@ export const Navbar: React.FC = () => {
               <ShoppingBag className={`w-4 h-4 transition-colors ${
                 currentTab === 'cart' ? 'text-gold-600' : 'text-gray-600 group-hover:text-gold-600'
               }`} />
-              {totalCartCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-gold-500 text-[9px] font-bold text-white shadow-xs border border-white">
-                  {totalCartCount}
-                </span>
-              )}
+              <AnimatePresence mode="popLayout">
+                {totalCartCount > 0 && (
+                  <motion.span 
+                    key={totalCartCount}
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 12 }}
+                    className="absolute -top-1 -right-1 flex h-4.5 w-4.5 items-center justify-center rounded-full bg-gold-500 text-[9px] font-bold text-white shadow-xs border border-white"
+                  >
+                    {totalCartCount}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </motion.button>
 
             {/* Mobile Drawer Trigger */}

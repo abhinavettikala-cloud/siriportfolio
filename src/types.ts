@@ -6,9 +6,12 @@
 export interface PortfolioItem {
   _id: string;
   title: string;
-  category: 'Wedding' | 'Pre-Wedding' | 'Birthday' | 'Corporate';
-  imageUrl: string;
+  category: string;
+  coverImage?: string;
+  imageUrl?: string;
+  images?: string[];
   description: string;
+  status?: string;
   createdAt?: string;
 }
 
